@@ -6,7 +6,6 @@ PORT="/dev/ttyACM0"
 BAUD="460800"
 
 # --- LÓGICA DE ENTORNO ---
-# Esta función carga el entorno de Espressif si idf.py no está en el PATH
 load_env() {
     if ! command -v idf.py &> /dev/null; then
         echo "🔧 Cargando entorno de ESP-IDF..."
@@ -31,6 +30,15 @@ case "$1" in
         load_env
         idf.py build && idf.py -p $PORT -b $BAUD flash monitor
         ;;
+    debug)
+        load_env
+        echo "🐞 Levantando servidor OpenOCD (JTAG nativo S3)..."
+        openocd -f board/esp32s3-builtin.cfg
+        ;;
+    gdb)
+        load_env
+        idf.py gdb
+        ;;
     clean)
         load_env
         idf.py fullclean
@@ -40,7 +48,7 @@ case "$1" in
         idf.py menuconfig
         ;;
     *)
-        echo "Uso: ./manage.sh {build|flash|monitor|all|clean|menu}"
+        echo "Uso: ./manage.sh {build|flash|monitor|all|debug|gdb|clean|menu}"
         exit 1
         ;;
 esac
