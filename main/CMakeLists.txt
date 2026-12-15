@@ -1,5 +1,5 @@
 # Primero, buscamos todos los archivos .c dentro de la carpeta src
-file(GLOB SOURCES "src/*.c")
+file(GLOB_RECURSE SOURCES "src/*.c")
 
 # Registramos el componente
 idf_component_register(

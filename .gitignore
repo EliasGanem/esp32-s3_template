@@ -113,3 +113,5 @@ vendor
 sdkconfig
 sdkconfig.old
 managed_components/
+.vscode/.browse.c_cpp.db*
+.vscode/ipch/

@@ -1,15 +1,20 @@
 #!/bin/bash
 
 # --- CONFIGURACIÓN ---
-IDF_PATH_LOCAL="./vendor/espidf-v5.2.1"
+# Usa la variable de entorno IDF_PATH si ya existe, o apunta a ~/esp-idf por defecto
+IDF_PATH_GLOBAL="${IDF_PATH:-$HOME/esp-idf}"
 PORT="/dev/ttyACM0"
 BAUD="460800"
 
 # --- LÓGICA DE ENTORNO ---
 load_env() {
     if ! command -v idf.py &> /dev/null; then
-        echo "🔧 Cargando entorno de ESP-IDF..."
-        . $IDF_PATH_LOCAL/export.sh > /dev/null 2>&1
+        if [ ! -f "$IDF_PATH_GLOBAL/export.sh" ]; then
+            echo "❌ Error: No se encontró ESP-IDF en $IDF_PATH_GLOBAL"
+            exit 1
+        fi
+        echo "🔧 Cargando entorno de ESP-IDF desde $IDF_PATH_GLOBAL..."
+        . "$IDF_PATH_GLOBAL/export.sh" > /dev/null 2>&1
     fi
 }
 
@@ -20,15 +25,15 @@ case "$1" in
         ;;
     flash)
         load_env
-        idf.py -p $PORT -b $BAUD flash
+        idf.py -p "$PORT" -b "$BAUD" flash
         ;;
     monitor)
         load_env
-        idf.py -p $PORT monitor
+        idf.py -p "$PORT" monitor
         ;;
     all)
         load_env
-        idf.py build && idf.py -p $PORT -b $BAUD flash monitor
+        idf.py build && idf.py -p "$PORT" -b "$BAUD" flash monitor
         ;;
     debug)
         load_env
